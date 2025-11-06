@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz App</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background-image: url('bgg.jpg');
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .quiz-container {
+      position: relative;
+      text-align: center;
+      width: 80%;
+      max-width: 900px;
+      background: rgba(20, 15, 40, 0.6);
+      backdrop-filter: blur(3px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 0 40px rgba(255, 102, 0, 0.4);
+    }
+
+    .progress {
+      background: #000;
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .question-box h2 {
+      font-size: 1.8em;
+      margin-bottom: 30px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .score-indicator {
+      position: absolute;
+      top: 30px;
+      left: 5%;
+      background: transparent;
+      border: 2px solid #ff7300;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-weight: bold;
+      color: #ffb347;
+      box-shadow: 0 0 10px rgba(255, 102, 0, 0.4);
+    }
+
+    .time-indicator {
+      position: absolute;
+      top: 30px;
+      right: 5%;
+      background: transparent;
+      border: 2px solid #ff7300;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-weight: bold;
+      color: #ffb347;
+      box-shadow: 0 0 10px rgba(255, 102, 0, 0.4);
+    }
+
+    .option {
+      position: relative;
+      background: linear-gradient(to bottom, #a86aff, #a83df5);
+      border-radius: 15px;
+      padding: 40px 0;
+      font-size: 1.6em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    .option:hover {
+      transform: scale(1.05);
+      background: linear-gradient(to bottom, #ffa200, #cc5500);
+    }
+
+    .number {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.8em;
+    }
+
+    .result {
+      font-size: 2em;
+      margin-top: 40px;
+      color: #ffb347;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <div class="time-indicator">
+      <span>Score: </span><span id="score">0</span>
+    </div>
+
+    <div class="score-indicator">
+      <span>Timer: </span><span id="time">30</span>
+    </div>
+
+    <div class="question-box">
+      <div class="progress">1/5</div>
+      <h2 class="question">Loading...</h2>
+    </div>
+
+    <div class="options"></div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "What is the capital of Japan?",
+        options: ["Bangkok", "Seoul", "Beijing", "Tokyo"],
+        answer: "Tokyo"
+      },
+      {
+        question: "Which planet is known as the Red Planet?",
+        options: ["Earth", "Mars", "Jupiter", "Venus"],
+        answer: "Mars"
+      },
+      {
+        question: "Who painted the Mona Lisa?",
+        options: ["Vincent van Gogh", "Leonardo da Vinci", "Pablo Picasso", "Michelangelo"],
+        answer: "Leonardo da Vinci"
+      },
+      {
+        question: "Which gas do plants absorb from the atmosphere?",
+        options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
+        answer: "Carbon Dioxide"
+      },
+      {
+        question: "What is the largest mammal in the world?",
+        options: ["Elephant", "Blue Whale", "Giraffe", "Shark"],
+        answer: "Blue Whale"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let timeLeft = 30;
+    let timer;
+
+    const questionElement = document.querySelector(".question");
+    const optionsContainer = document.querySelector(".options");
+    const scoreElement = document.getElementById("score");
+    const timeElement = document.getElementById("time");
+    const progressElement = document.querySelector(".progress");
+
+    function loadQuestion() {
+      const current = quizData[currentQuestion];
+      questionElement.textContent = current.question;
+      progressElement.textContent = `${currentQuestion + 1}/${quizData.length}`;
+
+      optionsContainer.innerHTML = "";
+      current.options.forEach((opt, index) => {
+        const div = document.createElement("div");
+        div.classList.add("option");
+        div.innerHTML = `${opt}<span class="number">${index + 1}</span>`;
+        div.addEventListener("click", () => checkAnswer(opt, div));
+        optionsContainer.appendChild(div);
+      });
+
+      timeLeft = 30;
+      timeElement.textContent = timeLeft;
+      clearInterval(timer);
+      timer = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+      timeLeft--;
+      timeElement.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        nextQuestion();
+      }
+    }
+
+    function checkAnswer(selected, element) {
+      clearInterval(timer);
+      const correctAnswer = quizData[currentQuestion].answer;
+
+    
+      const allOptions = document.querySelectorAll(".option");
+      allOptions.forEach(opt => {
+        opt.style.pointerEvents = "none";
+        if (opt.textContent.includes(correctAnswer)) {
+          opt.style.background = "linear-gradient(to bottom, #00cc66, #00994d)";
+        }
+      });
+
+      if (selected === correctAnswer) {
+        score++;
+        scoreElement.textContent = score;
+      } else {
+        element.style.background = "linear-gradient(to bottom, #ff4444, #cc0000)";
+      }
+
+      setTimeout(nextQuestion, 1000);
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.querySelector(".quiz-container").innerHTML = `
+        <h1 style="color:#ffb347;">🎉 Quiz Finished!</h1>
+        <h2>Your Score: ${score} / ${quizData.length}</h2>
+        <button onclick="location.reload()" 
+          style="padding:10px 20px; font-size:1em; border:none; border-radius:10px; background:#ff7300; color:#fff; cursor:pointer;">
+          Play Again
+        </button>
+      `;
+    }
+
+    loadQuestion();
+  </script>
+
+</body>
+</html>
